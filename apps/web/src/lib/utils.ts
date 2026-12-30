@@ -25,11 +25,11 @@ export const focusInput = [
 ]
 
 /**
- * Text links: ink with a yellow marker line under it on light surfaces, plain yellow on dark ones, where hovering
- * lightens the word. The marker line is that thick because it sits on white; under yellow text it reads as a bar.
+ * Text links look the same in both themes: a colored word with no line under it, whose color moves toward the main
+ * text on hover. Yellow is only 1.4:1 on white, so light surfaces use the gold of the same scale (5.7:1).
  */
 export const link =
-  'font-medium text-gray-950 underline decoration-brand-500 decoration-[3px] underline-offset-[3px] transition-colors hover:decoration-gray-950 dark:text-brand-400 dark:no-underline dark:hover:text-brand-100'
+  'font-medium text-brand-700 transition-colors hover:text-brand-900 dark:text-brand-400 dark:hover:text-brand-100'
 
 export const hasErrorInput = [
   // base

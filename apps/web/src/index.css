@@ -31,7 +31,7 @@
   /*
    * Subtitle yellow: marks the voice itself (the voiceprint, the line being spoken, the language you chose).
    * Use 500 for fills, always with ink on top. It is only 1.4:1 on white, so on light surfaces ink does text,
-   * thin lines and focus rings. On dark surfaces 400 and 500 can do those jobs themselves.
+   * thin lines and focus rings, and links take 700. On dark surfaces 400 and 500 can do those jobs themselves.
    */
   --color-brand-50: #fffbe6;
   --color-brand-100: #fff6bf;

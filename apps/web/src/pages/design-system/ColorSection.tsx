@@ -27,7 +27,7 @@ const ROLES: { role: string; light: Pair; dark: Pair }[] = [
   { role: 'Primary text', light: ['gray-900', 'white'], dark: ['gray-50', 'gray-950'] },
   { role: 'Secondary text', light: ['gray-600', 'white'], dark: ['gray-400', 'gray-950'] },
   { role: 'Quiet text', light: ['gray-500', 'gray-50'], dark: ['gray-400', 'gray-900'] },
-  { role: 'Links', light: ['gray-950', 'gray-50'], dark: ['brand-400', 'gray-900'] },
+  { role: 'Links', light: ['brand-700', 'gray-50'], dark: ['brand-400', 'gray-900'] },
   { role: 'Ink on yellow', light: ['gray-950', 'brand-500'], dark: ['gray-950', 'brand-500'] },
   { role: 'Yellow on ink', light: ['brand-500', 'gray-950'], dark: ['brand-500', 'gray-950'] },
   { role: 'Primary button', light: ['white', 'gray-950'], dark: ['gray-950', 'gray-50'] },
@@ -73,7 +73,7 @@ export function ColorSection() {
     <Section id="color" title="Color" lead="Ink and paper for almost everything, and one yellow for the voice. Status colors appear only when they carry a status.">
       <Block
         title="Subtitle yellow"
-        note="Use 500 for fills, always with ink on top. On dark surfaces 400 and 500 can also be text and thin lines. On light surfaces they never are, because yellow is only 1.4:1 on white: ink takes those jobs. The darker steps are only for text on pale yellow."
+        note="Use 500 for fills, always with ink on top. On dark surfaces 400 and 500 can also be text and thin lines. On light surfaces they never are, because yellow is only 1.4:1 on white: ink takes those jobs, and links use 700. The steps below it are for text on pale yellow."
       >
         <Scale name="brand" />
       </Block>

@@ -14,15 +14,14 @@ describe('cx', () => {
     expect(hasErrorInput.join(' ')).toContain('border-danger-500')
   })
 
-  it('links are ink with a yellow marker line on light surfaces, and yellow on dark ones', () => {
-    expect(link).toContain('text-gray-950')
-    expect(link).toContain('decoration-brand-500')
+  it('a link is a colored word in both themes, gold on light surfaces and yellow on dark ones, with no line under it', () => {
+    expect(link).toContain('text-brand-700')
     expect(link).toContain('dark:text-brand-400')
+    expect(link).not.toMatch(/underline|decoration/)
   })
 
-  it('hovering a link on dark surfaces lightens the word and never draws a line under it', () => {
-    expect(link).toContain('dark:no-underline')
+  it('hovering a link only moves its color toward the main text: darker on light surfaces, lighter on dark ones', () => {
+    expect(link).toContain('hover:text-brand-900')
     expect(link).toContain('dark:hover:text-brand-100')
-    expect(link).not.toContain('dark:hover:underline')
   })
 })
