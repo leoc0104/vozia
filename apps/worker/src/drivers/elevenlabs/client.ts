@@ -40,6 +40,18 @@ export interface CreateDubbingInput {
 
 const PROVIDER = 'elevenlabs'
 
+/** ElevenLabs' own account of a failure: its code ("payment_issue") and its words, both empty when it gave none. */
+async function explanationOf(response: Response): Promise<{ code: string; words: string }> {
+  try {
+    const { detail } = (await response.json()) as { detail?: string | { code?: string; status?: string; message?: string } }
+    const code = typeof detail === 'string' ? '' : (detail?.code ?? detail?.status ?? '')
+    const words = typeof detail === 'string' ? detail : (detail?.message ?? code)
+    return { code, words: words.replace(/\.$/, '') }
+  } catch {
+    return { code: '', words: '' }
+  }
+}
+
 /** Thin wrapper over the ElevenLabs REST API; every failure becomes a ProviderError with a user-safe message. */
 export class ElevenLabsClient {
   private readonly fetchImpl: typeof fetch
@@ -67,18 +79,22 @@ export class ElevenLabsClient {
 
   private async errorFor(response: Response, what: string): Promise<ProviderError> {
     const status = response.status
-    let detail = ''
-    try {
-      const body = (await response.json()) as { detail?: string | { message?: string; status?: string } }
-      detail = typeof body.detail === 'string' ? body.detail : (body.detail?.message ?? body.detail?.status ?? '')
-    } catch {
-      detail = ''
+    const { code, words } = await explanationOf(response)
+    if (code === 'payment_issue') {
+      return new ProviderError(PROVIDER, 'The ElevenLabs subscription has an unpaid invoice. Pay it, then try again.', { status })
     }
-    if (status === 401) return new ProviderError(PROVIDER, 'ElevenLabs rejected the API key.', { status })
+    if (code === 'quota_exceeded') {
+      return new ProviderError(PROVIDER, 'Not enough ElevenLabs credits left. Add more, then try again.', { status })
+    }
+    if (status === 401) {
+      // 401 also answers requests the key itself is fine for, so blame the key only when ElevenLabs does.
+      const aboutTheKey = !code || code === 'invalid_api_key'
+      return new ProviderError(PROVIDER, aboutTheKey ? 'ElevenLabs rejected the API key.' : `ElevenLabs refused the request: ${words}.`, { status })
+    }
     if (status === 402 || status === 429) {
       return new ProviderError(PROVIDER, 'ElevenLabs quota or rate limit reached; try again later.', { status })
     }
-    return new ProviderError(PROVIDER, `${what} failed (ElevenLabs HTTP ${status})${detail ? `: ${detail}` : ''}.`, { status })
+    return new ProviderError(PROVIDER, `${what} failed (ElevenLabs HTTP ${status})${words ? `: ${words}` : ''}.`, { status })
   }
 
   private async fileBlob(filePath: string): Promise<Blob> {

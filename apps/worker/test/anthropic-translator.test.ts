@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import Anthropic from '@anthropic-ai/sdk'
 import { describe, expect, it, vi } from 'vitest'
 import {
   AnthropicTranslator,
@@ -189,6 +190,40 @@ describe('AnthropicTranslator.translate', () => {
     const garbage = new AnthropicTranslator({ model: 'm', client: answering({ parsed_output: null, stop_reason: 'end_turn' }) })
     await expect(garbage.translate(segmentsOf(1), { sourceLanguage: 'en', targetLanguage: 'de' }, ctx)).rejects.toMatchObject({
       message: 'The translation model returned an unreadable answer.',
+    })
+  })
+
+  // An empty balance comes back as a malformed request (400), so only Anthropic's words tell it apart.
+  it.each([
+    {
+      reason: 'too few credits',
+      status: 400,
+      error: {
+        type: 'invalid_request_error',
+        message: 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.',
+      },
+      message: 'Not enough Anthropic credits left. Add more, then try again.',
+    },
+    {
+      reason: 'a billing problem',
+      status: 402,
+      error: { type: 'billing_error', message: "There's an issue with your billing or payment information." },
+      message: 'The Anthropic account has a billing problem. Fix it, then try again.',
+    },
+    {
+      reason: 'any other bad request',
+      status: 400,
+      error: { type: 'invalid_request_error', message: 'max_tokens: too large' },
+      message: 'Translation failed (Anthropic HTTP 400).',
+    },
+  ])('names $reason when Anthropic refuses the translation for it', async ({ status, error, message }) => {
+    const refused = Anthropic.APIError.generate(status, { type: 'error', error }, undefined, new Headers())
+    const refusing: TranslationClient = { parse: (async () => { throw refused }) as TranslationClient['parse'] }
+    const translator = new AnthropicTranslator({ model: 'm', client: refusing })
+    await expect(translator.translate(segmentsOf(1), { sourceLanguage: 'en', targetLanguage: 'de' }, await stageContext())).rejects.toMatchObject({
+      provider: 'anthropic',
+      status,
+      message,
     })
   })
 })

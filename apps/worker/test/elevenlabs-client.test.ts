@@ -133,4 +133,39 @@ describe('ElevenLabsClient', () => {
     })
     await expect(offline.getDubbing('x')).rejects.toMatchObject({ message: 'Dubbing status failed: could not reach ElevenLabs.' })
   })
+
+  // ElevenLabs answers 401 for far more than a wrong key. The unpaid invoice is its real answer from 2026-12-30.
+  it.each([
+    {
+      reason: 'an unpaid invoice',
+      detail: {
+        type: 'payment_required',
+        code: 'payment_issue',
+        message: 'Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.',
+        status: 'payment_issue',
+      },
+      message: 'The ElevenLabs subscription has an unpaid invoice. Pay it, then try again.',
+    },
+    {
+      reason: 'too few credits',
+      detail: {
+        status: 'quota_exceeded',
+        message: 'This request exceeds your quota of 40000. You have 12 credits remaining, while 26 credits are required for this request.',
+      },
+      message: 'Not enough ElevenLabs credits left. Add more, then try again.',
+    },
+    {
+      reason: 'a missing permission',
+      detail: { status: 'missing_permissions', message: 'The API key you used is missing the permission speech_to_text.' },
+      message: 'ElevenLabs refused the request: The API key you used is missing the permission speech_to_text.',
+    },
+    {
+      reason: 'a wrong key',
+      detail: { status: 'invalid_api_key', message: 'Invalid API key' },
+      message: 'ElevenLabs rejected the API key.',
+    },
+  ])('names $reason when ElevenLabs answers 401 for it', async ({ detail, message }) => {
+    const client = new ElevenLabsClient({ apiKey: 'k', fetchImpl: createFetchStub(() => jsonResponse({ detail }, 401)).fetchImpl })
+    await expect(client.getDubbing('x')).rejects.toMatchObject({ provider: 'elevenlabs', status: 401, message })
+  })
 })

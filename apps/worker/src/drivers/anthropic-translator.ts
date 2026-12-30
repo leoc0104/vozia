@@ -131,6 +131,13 @@ function mapSdkError(error: unknown): unknown {
   if (error instanceof Anthropic.RateLimitError) {
     return new ProviderError('anthropic', 'Anthropic rate limit reached; try again later.', { status: error.status, cause: error })
   }
+  if (error instanceof Anthropic.APIError && error.type === 'billing_error') {
+    return new ProviderError('anthropic', 'The Anthropic account has a billing problem. Fix it, then try again.', { status: error.status ?? null, cause: error })
+  }
+  // An empty balance comes back as a malformed request (HTTP 400): only its words tell it apart.
+  if (error instanceof Anthropic.APIError && /credit balance is too low/i.test(error.message)) {
+    return new ProviderError('anthropic', 'Not enough Anthropic credits left. Add more, then try again.', { status: error.status ?? null, cause: error })
+  }
   if (error instanceof Anthropic.APIError) {
     return new ProviderError('anthropic', `Translation failed (Anthropic HTTP ${error.status ?? 'error'}).`, { status: error.status ?? null, cause: error })
   }
