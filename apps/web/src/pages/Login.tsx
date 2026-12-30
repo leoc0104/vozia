@@ -62,7 +62,7 @@ export function LoginPage() {
           Log in
         </Button>
         <div className="text-right">
-          <Link to="/forgot-password" className="text-sm text-gray-600 hover:underline dark:text-gray-400">
+          <Link to="/forgot-password" className="text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50">
             Forgot your password?
           </Link>
         </div>

@@ -19,4 +19,10 @@ describe('cx', () => {
     expect(link).toContain('decoration-brand-500')
     expect(link).toContain('dark:text-brand-400')
   })
+
+  it('hovering a link on dark surfaces lightens the word and never draws a line under it', () => {
+    expect(link).toContain('dark:no-underline')
+    expect(link).toContain('dark:hover:text-brand-100')
+    expect(link).not.toContain('dark:hover:underline')
+  })
 })
